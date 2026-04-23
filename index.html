@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Esercizi C++ — Schede Didattiche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f4f9;
+    --surface: #ffffff;
+    --surface2: #eef0f8;
+    --border: #dde2f0;
+    --text: #2c3454;
+    --muted: #8a95bc;
+    --accent: #4e6fd9;
+    --green: #1f9e6a;
+    --blue: #4e6fd9;
+    --amber: #c47d12;
+    --red: #c94f4f;
+    --code-bg: #f4f6fc;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  main { position: relative; z-index: 1; flex: 1; }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 40px 0 32px;
+    text-align: center;
+    background: linear-gradient(180deg, #e8ecf7 0%, transparent 100%);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  header p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 20px;
+    max-width: 900px;
+    margin: 24px auto 0;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── CONTAINER ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .card:hover {
+    border-color: #c3cbe8;
+    box-shadow: 0 4px 24px rgba(78,111,217,.08);
+  }
+
+  /* ── CARD HEADER ── */
+  .card-head {
+    padding: 22px 26px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+
+  .card-title-wrap { flex: 1; }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .badge-moltofacile { color: var(--green); border-color: rgba(34,213,128,.3); background: rgba(34,213,128,.07); }
+  .badge-facile      { color: var(--blue);  border-color: rgba(79,124,255,.3); background: rgba(79,124,255,.07); }
+  .badge-medio       { color: var(--amber); border-color: rgba(245,166,35,.3); background: rgba(245,166,35,.07); }
+  .badge-difficile   { color: var(--red);   border-color: rgba(255,90,90,.3);  background: rgba(255,90,90,.07); }
+
+  /* ── CARD BODY ── */
+  .card-body { padding: 22px 26px; }
+
+  .card-body p {
+    color: #9daad0;
+    font-size: 14px;
+    margin-bottom: 14px;
+    line-height: 1.75;
+  }
+
+  .req-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+
+  .req-list li {
+    font-size: 14px;
+    color: #9daad0;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .req-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* main expected output inline code */
+  .main-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+
+  .main-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #3a4270;
+    line-height: 1.65;
+    white-space: pre;
+  }
+
+  .block-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* ── TOGGLE ── */
+  .toggle-section { margin-top: 12px; }
+
+  .toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background .15s, border-color .15s;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+
+  .toggle-btn:hover {
+    background: #e6eaf7;
+    border-color: #c3cbe8;
+  }
+
+  .toggle-btn .arrow {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--muted);
+    transition: transform .25s ease;
+  }
+
+  .toggle-btn.open .arrow { transform: rotate(180deg); }
+
+  .toggle-btn .icon {
+    font-size: 14px;
+  }
+
+  .toggle-content {
+    display: none;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+    animation: slideDown .2s ease;
+  }
+
+  .toggle-content.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .toggle-content pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: #3a4270;
+    line-height: 1.7;
+    padding: 20px 22px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .hint-content {
+    padding: 16px 20px;
+    font-size: 13.5px;
+    color: #9daad0;
+    line-height: 1.75;
+  }
+
+  .hint-content ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 4px;
+  }
+
+  .hint-content ul li {
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .hint-content ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--amber);
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  /* Syntax highlight approximate */
+  .kw  { color: #b0310e; }
+  .ty  { color: #185fa8; }
+  .cm  { color: #8a95bc; font-style: italic; }
+  .st  { color: #1a7a3e; }
+  .nm  { color: #8040a0; }
+  .fn  { color: #0f6b7a; }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 8px 0;
+  }
+
+  .section-divider span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer span { color: #b0b8d4; }
+  footer a { color: var(--muted); text-decoration: none; transition: color .15s; }
+  footer a:hover { color: var(--accent); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card-head { flex-direction: column; gap: 10px; }
+    .card-body  { padding: 18px; }
+    .card-head  { padding: 18px; }
+    header h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Schede Esercizi</div>
+  <h1>C++ Exercise Pack</h1>
+  <p>Strutture, classi, array e logica — solo <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">#include &lt;iostream&gt;</code></p>
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:var(--green)"></div>Molto Facile (4)</div>
+    <div class="legend-item"><div class="dot" style="background:var(--blue)"></div>Facile (1)</div>
+    <div class="legend-item"><div class="dot" style="background:var(--amber)"></div>Medio (3)</div>
+    <div class="legend-item"><div class="dot" style="background:var(--red)"></div>Difficile (2)</div>
+  </div>
+</header>
+
+<main>
+<div class="container">
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 1 — MOLTO FACILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="section-divider"><span>Molto Facile</span></div>
+
+<div class="card">
+  <div class="card-head">
+    <div class="num">01</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Classe Rettangolo</div>
+      <span class="badge badge-moltofacile">Molto Facile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una classe <strong>Rettangolo</strong> con attributi <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">base</code> e <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">altezza</code> di tipo <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">double</code>. Implementa getter e setter per entrambi, i metodi <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">area()</code> e <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">perimetro()</code> che restituiscono i valori calcolati, e un metodo <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">descrizione()</code> che stampa tutte le informazioni.</p>
+    <ul class="req-list">
+      <li>Attributi privati: <code style="font-family:'JetBrains Mono',monospace">double base</code>, <code style="font-family:'JetBrains Mono',monospace">double altezza</code></li>
+      <li>Getter e setter per ogni attributo</li>
+      <li>Metodo <code style="font-family:'JetBrains Mono',monospace">area()</code> che restituisce <code style="font-family:'JetBrains Mono',monospace">base * altezza</code></li>
+      <li>Metodo <code style="font-family:'JetBrains Mono',monospace">perimetro()</code> che restituisce <code style="font-family:'JetBrains Mono',monospace">2 * (base + altezza)</code></li>
+      <li>Metodo <code style="font-family:'JetBrains Mono',monospace">descrizione()</code> che stampa tutto</li>
+    </ul>
+    <div class="block-label">main atteso</div>
+    <div class="main-block"><pre>Rettangolo r;
+r.setBase(5.0);
+r.setAltezza(3.0);
+r.descrizione();
+
+<span class="cm">// Output:</span>
+<span class="cm">// Base: 5  Altezza: 3</span>
+<span class="cm">// Area: 15  Perimetro: 16</span></pre></div>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Dichiara gli attributi nella sezione <code style="font-family:'JetBrains Mono',monospace">private</code> e i metodi in <code style="font-family:'JetBrains Mono',monospace">public</code></li>
+          <li>I getter di solito non modificano l'oggetto: puoi marcarli <code style="font-family:'JetBrains Mono',monospace">const</code> (facoltativo a questo livello)</li>
+          <li>I metodi <code style="font-family:'JetBrains Mono',monospace">area()</code> e <code style="font-family:'JetBrains Mono',monospace">perimetro()</code> possono usare direttamente <code style="font-family:'JetBrains Mono',monospace">base</code> e <code style="font-family:'JetBrains Mono',monospace">altezza</code> senza getter, perché sono nella stessa classe</li>
+          <li>In <code style="font-family:'JetBrains Mono',monospace">descrizione()</code> chiama <code style="font-family:'JetBrains Mono',monospace">area()</code> e <code style="font-family:'JetBrains Mono',monospace">perimetro()</code> direttamente</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">Rettangolo</span> {
+<span class="kw">private</span>:
+    <span class="ty">double</span> base;
+    <span class="ty">double</span> altezza;
+<span class="kw">public</span>:
+    <span class="ty">void</span> <span class="fn">setBase</span>(<span class="ty">double</span> b)    { base = b; }
+    <span class="ty">void</span> <span class="fn">setAltezza</span>(<span class="ty">double</span> a) { altezza = a; }
+    <span class="ty">double</span> <span class="fn">getBase</span>()    { <span class="kw">return</span> base; }
+    <span class="ty">double</span> <span class="fn">getAltezza</span>() { <span class="kw">return</span> altezza; }
+
+    <span class="ty">double</span> <span class="fn">area</span>()      { <span class="kw">return</span> base * altezza; }
+    <span class="ty">double</span> <span class="fn">perimetro</span>() { <span class="kw">return</span> <span class="nm">2</span> * (base + altezza); }
+
+    <span class="ty">void</span> <span class="fn">descrizione</span>() {
+        cout &lt;&lt; <span class="st">"Base: "</span>      &lt;&lt; base       &lt;&lt; endl;
+        cout &lt;&lt; <span class="st">"Altezza: "</span>   &lt;&lt; altezza    &lt;&lt; endl;
+        cout &lt;&lt; <span class="st">"Area: "</span>      &lt;&lt; <span class="fn">area</span>()      &lt;&lt; endl;
+        cout &lt;&lt; <span class="st">"Perimetro: "</span> &lt;&lt; <span class="fn">perimetro</span>() &lt;&lt; endl;
+    }
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Rettangolo</span> r;
+    r.<span class="fn">setBase</span>(<span class="nm">5.0</span>);
+    r.<span class="fn">setAltezza</span>(<span class="nm">3.0</span>);
+    r.<span class="fn">descrizione</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 2 — MOLTO FACILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">02</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Classe Persona</div>
+      <span class="badge badge-moltofacile">Molto Facile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una classe <strong>Persona</strong> con nome, cognome ed età. Implementa getter e setter per ogni attributo e un metodo <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">presentati()</code> che stampa una frase di presentazione.</p>
+    <ul class="req-list">
+      <li>Attributi privati: <code style="font-family:'JetBrains Mono',monospace">string nome</code>, <code style="font-family:'JetBrains Mono',monospace">string cognome</code>, <code style="font-family:'JetBrains Mono',monospace">int eta</code></li>
+      <li>Getter e setter per ogni attributo</li>
+      <li>Metodo <code style="font-family:'JetBrains Mono',monospace">presentati()</code> che stampa una frase del tipo: <em>Ciao! Mi chiamo Luca Bianchi e ho 25 anni.</em></li>
+    </ul>
+    <div class="block-label">main atteso</div>
+    <div class="main-block"><pre>Persona p;
+p.setNome("Luca");
+p.setCognome("Bianchi");
+p.setEta(25);
+p.presentati();
+
+<span class="cm">// Output: Ciao! Mi chiamo Luca Bianchi e ho 25 anni.</span></pre></div>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Ricorda di includere <code style="font-family:'JetBrains Mono',monospace">&lt;string&gt;</code> oppure lascia solo <code style="font-family:'JetBrains Mono',monospace">&lt;iostream&gt;</code> con <code style="font-family:'JetBrains Mono',monospace">using namespace std</code> (in molti compilatori string è inclusa implicitamente)</li>
+          <li>Il setter riceve il parametro con lo stesso tipo dell'attributo: <code style="font-family:'JetBrains Mono',monospace">void setNome(string n)</code></li>
+          <li>Nel metodo <code style="font-family:'JetBrains Mono',monospace">presentati()</code> accedi direttamente agli attributi privati (sei dentro la classe)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">Persona</span> {
+<span class="kw">private</span>:
+    string nome;
+    string cognome;
+    <span class="ty">int</span> eta;
+<span class="kw">public</span>:
+    <span class="ty">void</span> <span class="fn">setNome</span>(string n)    { nome = n; }
+    <span class="ty">void</span> <span class="fn">setCognome</span>(string c) { cognome = c; }
+    <span class="ty">void</span> <span class="fn">setEta</span>(<span class="ty">int</span> e)         { eta = e; }
+    string <span class="fn">getNome</span>()    { <span class="kw">return</span> nome; }
+    string <span class="fn">getCognome</span>() { <span class="kw">return</span> cognome; }
+    <span class="ty">int</span>    <span class="fn">getEta</span>()      { <span class="kw">return</span> eta; }
+
+    <span class="ty">void</span> <span class="fn">presentati</span>() {
+        cout &lt;&lt; <span class="st">"Ciao! Mi chiamo "</span> &lt;&lt; nome
+             &lt;&lt; <span class="st">" "</span> &lt;&lt; cognome
+             &lt;&lt; <span class="st">" e ho "</span> &lt;&lt; eta &lt;&lt; <span class="st">" anni."</span> &lt;&lt; endl;
+    }
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Persona</span> p;
+    p.<span class="fn">setNome</span>(<span class="st">"Luca"</span>);
+    p.<span class="fn">setCognome</span>(<span class="st">"Bianchi"</span>);
+    p.<span class="fn">setEta</span>(<span class="nm">25</span>);
+    p.<span class="fn">presentati</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 3 — MOLTO FACILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">03</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Statistiche su Array di Interi</div>
+      <span class="badge badge-moltofacile">Molto Facile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Scrivi un programma che chieda all'utente di inserire <strong>N</strong> interi (N deciso dall'utente, massimo 100). Tramite funzioni separate calcola e stampa somma, media, valore massimo e valore minimo.</p>
+    <ul class="req-list">
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">inserisciArray(int arr[], int n)</code></li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">somma(int arr[], int n)</code> che restituisce la somma</li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">media(int arr[], int n)</code> che restituisce la media come <code style="font-family:'JetBrains Mono',monospace">double</code></li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">massimo(int arr[], int n)</code></li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">minimo(int arr[], int n)</code></li>
+    </ul>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Per la media usa il cast: <code style="font-family:'JetBrains Mono',monospace">(double)somma(arr,n) / n</code> oppure chiama direttamente la funzione <code style="font-family:'JetBrains Mono',monospace">somma()</code></li>
+          <li>Per massimo e minimo inizializza con <code style="font-family:'JetBrains Mono',monospace">arr[0]</code> e poi scorri da indice 1</li>
+          <li>Dichiara l'array nel main: <code style="font-family:'JetBrains Mono',monospace">int arr[100]</code> e usa solo le prime <code style="font-family:'JetBrains Mono',monospace">n</code> posizioni</li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">void</span> <span class="fn">inserisciArray</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+        cout &lt;&lt; <span class="st">"Elemento "</span> &lt;&lt; i+<span class="nm">1</span> &lt;&lt; <span class="st">": "</span>;
+        cin &gt;&gt; arr[i];
+    }
+}
+
+<span class="ty">int</span> <span class="fn">somma</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">int</span> s = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) s += arr[i];
+    <span class="kw">return</span> s;
+}
+
+<span class="ty">double</span> <span class="fn">media</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">return</span> (<span class="ty">double</span>)<span class="fn">somma</span>(arr, n) / n;
+}
+
+<span class="ty">int</span> <span class="fn">massimo</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">int</span> m = arr[<span class="nm">0</span>];
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt; n; i++) <span class="kw">if</span> (arr[i] &gt; m) m = arr[i];
+    <span class="kw">return</span> m;
+}
+
+<span class="ty">int</span> <span class="fn">minimo</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">int</span> m = arr[<span class="nm">0</span>];
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt; n; i++) <span class="kw">if</span> (arr[i] &lt; m) m = arr[i];
+    <span class="kw">return</span> m;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">int</span> n;
+    cout &lt;&lt; <span class="st">"Quanti elementi (max 100)? "</span>; cin &gt;&gt; n;
+    <span class="ty">int</span> arr[<span class="nm">100</span>];
+    <span class="fn">inserisciArray</span>(arr, n);
+    cout &lt;&lt; <span class="st">"Somma:   "</span> &lt;&lt; <span class="fn">somma</span>(arr, n)   &lt;&lt; endl;
+    cout &lt;&lt; <span class="st">"Media:   "</span> &lt;&lt; <span class="fn">media</span>(arr, n)   &lt;&lt; endl;
+    cout &lt;&lt; <span class="st">"Massimo: "</span> &lt;&lt; <span class="fn">massimo</span>(arr, n) &lt;&lt; endl;
+    cout &lt;&lt; <span class="st">"Minimo:  "</span> &lt;&lt; <span class="fn">minimo</span>(arr, n)  &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 4 — MOLTO FACILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">04</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Classe Temperatura con Conversioni</div>
+      <span class="badge badge-moltofacile">Molto Facile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una classe <strong>Temperatura</strong> con attributi <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">gradi</code> (double) e <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">scala</code> (string: "Celsius", "Fahrenheit" o "Kelvin"). Implementa tre metodi di conversione.</p>
+    <ul class="req-list">
+      <li>Getter e setter per <code style="font-family:'JetBrains Mono',monospace">gradi</code> e <code style="font-family:'JetBrains Mono',monospace">scala</code></li>
+      <li><code style="font-family:'JetBrains Mono',monospace">toCelsius()</code> — restituisce il valore in Celsius</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">toFahrenheit()</code> — restituisce il valore in Fahrenheit</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">toKelvin()</code> — restituisce il valore in Kelvin</li>
+    </ul>
+    <div class="block-label">formule utili</div>
+    <div class="main-block"><pre><span class="cm">// C → F:  (C * 9/5) + 32</span>
+<span class="cm">// C → K:  C + 273.15</span>
+<span class="cm">// F → C:  (F - 32) * 5/9</span>
+<span class="cm">// K → C:  K - 273.15</span></pre></div>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Converti prima in Celsius e poi da Celsius alla scala target (eviti di riscrivere tutte le combinazioni)</li>
+          <li>Usa <code style="font-family:'JetBrains Mono',monospace">if/else if</code> sulla stringa <code style="font-family:'JetBrains Mono',monospace">scala</code> per capire la scala corrente</li>
+          <li>Attenzione alla divisione intera: scrivi <code style="font-family:'JetBrains Mono',monospace">5.0/9.0</code> e non <code style="font-family:'JetBrains Mono',monospace">5/9</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">Temperatura</span> {
+<span class="kw">private</span>:
+    <span class="ty">double</span> gradi;
+    string scala;
+<span class="kw">public</span>:
+    <span class="ty">void</span> <span class="fn">setGradi</span>(<span class="ty">double</span> g) { gradi = g; }
+    <span class="ty">void</span> <span class="fn">setScala</span>(string s)  { scala = s; }
+    <span class="ty">double</span> <span class="fn">getGradi</span>() { <span class="kw">return</span> gradi; }
+    string <span class="fn">getScala</span>()  { <span class="kw">return</span> scala; }
+
+    <span class="cm">// Converte prima in Celsius</span>
+    <span class="ty">double</span> <span class="fn">toCelsius</span>() {
+        <span class="kw">if</span> (scala == <span class="st">"Celsius"</span>)     <span class="kw">return</span> gradi;
+        <span class="kw">if</span> (scala == <span class="st">"Fahrenheit"</span>) <span class="kw">return</span> (gradi - <span class="nm">32</span>) * <span class="nm">5.0</span> / <span class="nm">9.0</span>;
+        <span class="kw">return</span> gradi - <span class="nm">273.15</span>; <span class="cm">// Kelvin</span>
+    }
+
+    <span class="ty">double</span> <span class="fn">toFahrenheit</span>() { <span class="kw">return</span> <span class="fn">toCelsius</span>() * <span class="nm">9.0</span> / <span class="nm">5.0</span> + <span class="nm">32</span>; }
+    <span class="ty">double</span> <span class="fn">toKelvin</span>()     { <span class="kw">return</span> <span class="fn">toCelsius</span>() + <span class="nm">273.15</span>; }
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Temperatura</span> t;
+    t.<span class="fn">setGradi</span>(<span class="nm">100.0</span>);
+    t.<span class="fn">setScala</span>(<span class="st">"Celsius"</span>);
+    cout &lt;&lt; t.<span class="fn">toFahrenheit</span>() &lt;&lt; <span class="st">" F"</span> &lt;&lt; endl;
+    cout &lt;&lt; t.<span class="fn">toKelvin</span>()     &lt;&lt; <span class="st">" K"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 5 — FACILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="section-divider"><span>Facile</span></div>
+
+<div class="card">
+  <div class="card-head">
+    <div class="num">05</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Struct Prodotto e Magazzino</div>
+      <span class="badge badge-facile">Facile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una <strong>struct Prodotto</strong> con i campi <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">nome</code>, <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">prezzo</code> (double) e <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">quantita</code> (int). Dichiara un array di 5 prodotti e implementa le seguenti funzioni.</p>
+    <ul class="req-list">
+      <li><code style="font-family:'JetBrains Mono',monospace">inserisciProdotti()</code> — acquisisce nome, prezzo e quantità da tastiera</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">stampaProdotti()</code> — stampa tutti i prodotti in forma tabellare</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">valoreTotaleMagazzino()</code> — restituisce la somma di <code style="font-family:'JetBrains Mono',monospace">prezzo * quantita</code> per ogni prodotto</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">trovaProdottoPiuCostoso()</code> — trova e stampa il prodotto col prezzo unitario più alto</li>
+    </ul>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Usa una costante <code style="font-family:'JetBrains Mono',monospace">const int MAX = 5</code> invece di scrivere 5 dappertutto</li>
+          <li>Per la stampa tabellare usa <code style="font-family:'JetBrains Mono',monospace">\t</code> o allinea con spazi fissi</li>
+          <li>In <code style="font-family:'JetBrains Mono',monospace">trovaProdottoPiuCostoso()</code> salva l'indice del massimo, non il valore; così poi stampi anche il nome</li>
+          <li>Il valore totale magazzino è la somma di <code style="font-family:'JetBrains Mono',monospace">arr[i].prezzo * arr[i].quantita</code> su tutti i prodotti</li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAX = <span class="nm">5</span>;
+
+<span class="kw">struct</span> <span class="ty">Prodotto</span> {
+    string nome;
+    <span class="ty">double</span> prezzo;
+    <span class="ty">int</span>    quantita;
+};
+
+<span class="ty">void</span> <span class="fn">inserisciProdotti</span>(<span class="ty">Prodotto</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+        cout &lt;&lt; <span class="st">"\nProdotto "</span> &lt;&lt; i+<span class="nm">1</span> &lt;&lt; <span class="st">":\n"</span>;
+        cout &lt;&lt; <span class="st">"  Nome:     "</span>; cin &gt;&gt; arr[i].nome;
+        cout &lt;&lt; <span class="st">"  Prezzo:   "</span>; cin &gt;&gt; arr[i].prezzo;
+        cout &lt;&lt; <span class="st">"  Quantita: "</span>; cin &gt;&gt; arr[i].quantita;
+    }
+}
+
+<span class="ty">void</span> <span class="fn">stampaProdotti</span>(<span class="ty">Prodotto</span> arr[], <span class="ty">int</span> n) {
+    cout &lt;&lt; <span class="st">"\nNome\t\tPrezzo\tQuantita\n"</span>;
+    cout &lt;&lt; <span class="st">"----\t\t------\t--------\n"</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+        cout &lt;&lt; arr[i].nome &lt;&lt; <span class="st">"\t\t"</span>
+             &lt;&lt; arr[i].prezzo &lt;&lt; <span class="st">"\t"</span>
+             &lt;&lt; arr[i].quantita &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="ty">double</span> <span class="fn">valoreTotaleMagazzino</span>(<span class="ty">Prodotto</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">double</span> tot = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) tot += arr[i].prezzo * arr[i].quantita;
+    <span class="kw">return</span> tot;
+}
+
+<span class="ty">void</span> <span class="fn">trovaProdottoPiuCostoso</span>(<span class="ty">Prodotto</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">int</span> idx = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt; n; i++)
+        <span class="kw">if</span> (arr[i].prezzo &gt; arr[idx].prezzo) idx = i;
+    cout &lt;&lt; <span class="st">"Piu costoso: "</span> &lt;&lt; arr[idx].nome
+         &lt;&lt; <span class="st">" a euro "</span> &lt;&lt; arr[idx].prezzo &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Prodotto</span> mag[MAX];
+    <span class="fn">inserisciProdotti</span>(mag, MAX);
+    <span class="fn">stampaProdotti</span>(mag, MAX);
+    cout &lt;&lt; <span class="st">"Valore totale: euro "</span>
+         &lt;&lt; <span class="fn">valoreTotaleMagazzino</span>(mag, MAX) &lt;&lt; <span class="st">"\n"</span>;
+    <span class="fn">trovaProdottoPiuCostoso</span>(mag, MAX);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 6 — MEDIO -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="section-divider"><span>Medio</span></div>
+
+<div class="card">
+  <div class="card-head">
+    <div class="num">06</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Classe ContoBancario</div>
+      <span class="badge badge-medio">Medio</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una classe <strong>ContoBancario</strong> con costruttore e metodi per deposito, prelievo con validazione e applicazione di interessi.</p>
+    <ul class="req-list">
+      <li>Attributi privati: <code style="font-family:'JetBrains Mono',monospace">string titolare</code>, <code style="font-family:'JetBrains Mono',monospace">string numeroConto</code>, <code style="font-family:'JetBrains Mono',monospace">double saldo</code></li>
+      <li>Costruttore che inizializza tutti e tre gli attributi</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">deposita(double importo)</code> — aumenta il saldo (rifiuta importi negativi)</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">preleva(double importo)</code> — diminuisce il saldo; stampa errore se insufficiente</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">applicaInteresse(double percentuale)</code> — aumenta il saldo della % indicata</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">stampaInfo()</code> — stampa titolare, numero conto e saldo</li>
+    </ul>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Il costruttore con parametri usa la sintassi: <code style="font-family:'JetBrains Mono',monospace">ContoBancario(string t, string n, double s) : titolare(t), numeroConto(n), saldo(s) {}</code></li>
+          <li>In <code style="font-family:'JetBrains Mono',monospace">preleva()</code> controlla prima se <code style="font-family:'JetBrains Mono',monospace">importo &gt; saldo</code> e usa <code style="font-family:'JetBrains Mono',monospace">return</code> per uscire anticipatamente</li>
+          <li>Per l'interesse: <code style="font-family:'JetBrains Mono',monospace">saldo += saldo * (percentuale / 100.0)</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">class</span> <span class="ty">ContoBancario</span> {
+<span class="kw">private</span>:
+    string titolare;
+    string numeroConto;
+    <span class="ty">double</span> saldo;
+<span class="kw">public</span>:
+    <span class="fn">ContoBancario</span>(string t, string n, <span class="ty">double</span> s)
+        : titolare(t), numeroConto(n), saldo(s) {}
+
+    <span class="ty">void</span> <span class="fn">deposita</span>(<span class="ty">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) { cout &lt;&lt; <span class="st">"Importo non valido.\n"</span>; <span class="kw">return</span>; }
+        saldo += importo;
+        cout &lt;&lt; <span class="st">"Depositati "</span> &lt;&lt; importo &lt;&lt; <span class="st">" euro. Saldo: "</span> &lt;&lt; saldo &lt;&lt; <span class="st">"\n"</span>;
+    }
+
+    <span class="ty">void</span> <span class="fn">preleva</span>(<span class="ty">double</span> importo) {
+        <span class="kw">if</span> (importo &lt;= <span class="nm">0</span>) { cout &lt;&lt; <span class="st">"Importo non valido.\n"</span>; <span class="kw">return</span>; }
+        <span class="kw">if</span> (importo &gt; saldo) {
+            cout &lt;&lt; <span class="st">"Saldo insufficiente! Disponibile: "</span> &lt;&lt; saldo &lt;&lt; <span class="st">"\n"</span>;
+            <span class="kw">return</span>;
+        }
+        saldo -= importo;
+        cout &lt;&lt; <span class="st">"Prelevati "</span> &lt;&lt; importo &lt;&lt; <span class="st">" euro. Saldo: "</span> &lt;&lt; saldo &lt;&lt; <span class="st">"\n"</span>;
+    }
+
+    <span class="ty">void</span> <span class="fn">applicaInteresse</span>(<span class="ty">double</span> perc) {
+        <span class="ty">double</span> interessi = saldo * (perc / <span class="nm">100.0</span>);
+        saldo += interessi;
+        cout &lt;&lt; <span class="st">"Interessi ("</span> &lt;&lt; perc &lt;&lt; <span class="st">"%) applicati: +"</span> &lt;&lt; interessi &lt;&lt; <span class="st">" euro\n"</span>;
+    }
+
+    <span class="ty">void</span> <span class="fn">stampaInfo</span>() {
+        cout &lt;&lt; <span class="st">"\n--- CONTO ---\n"</span>;
+        cout &lt;&lt; <span class="st">"Titolare: "</span>     &lt;&lt; titolare    &lt;&lt; <span class="st">"\n"</span>;
+        cout &lt;&lt; <span class="st">"N. conto: "</span>     &lt;&lt; numeroConto &lt;&lt; <span class="st">"\n"</span>;
+        cout &lt;&lt; <span class="st">"Saldo:    euro "</span> &lt;&lt; saldo       &lt;&lt; <span class="st">"\n"</span>;
+    }
+};
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">ContoBancario</span> c(<span class="st">"Mario Rossi"</span>, <span class="st">"IT001"</span>, <span class="nm">1000.0</span>);
+    c.<span class="fn">deposita</span>(<span class="nm">500.0</span>);
+    c.<span class="fn">preleva</span>(<span class="nm">200.0</span>);
+    c.<span class="fn">applicaInteresse</span>(<span class="nm">2.5</span>);
+    c.<span class="fn">stampaInfo</span>();
+    c.<span class="fn">preleva</span>(<span class="nm">5000.0</span>); <span class="cm">// saldo insufficiente</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 7 — MEDIO -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">07</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Rubrica Contatti con Menu</div>
+      <span class="badge badge-medio">Medio</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una <strong>struct Contatto</strong> (nome, telefono, email) e un array di massimo 10 contatti. Implementa un programma con menu <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">do-while</code> tramite funzioni separate.</p>
+    <ul class="req-list">
+      <li>Voce 1: aggiungere un contatto (controlla se è piena)</li>
+      <li>Voce 2: cercare un contatto per nome (stampa le sue info se trovato)</li>
+      <li>Voce 3: stampare tutti i contatti</li>
+      <li>Voce 4: eliminare un contatto per nome (shift degli elementi)</li>
+      <li>Voce 5: uscire</li>
+    </ul>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Tieni una variabile <code style="font-family:'JetBrains Mono',monospace">int n</code> nel main che rappresenta il numero di contatti effettivi inseriti (inizia a 0)</li>
+          <li>Le funzioni che modificano <code style="font-family:'JetBrains Mono',monospace">n</code> (aggiungi, elimina) devono restituire il nuovo valore di n oppure riceverlo per riferimento</li>
+          <li>Per l'eliminazione: una volta trovato l'indice, sposta ogni elemento di una posizione indietro con un for (<em>shift</em>), poi decrementa n</li>
+          <li>La ricerca confronta le stringhe con <code style="font-family:'JetBrains Mono',monospace">==</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAX = <span class="nm">10</span>;
+
+<span class="kw">struct</span> <span class="ty">Contatto</span> {
+    string nome;
+    string telefono;
+    string email;
+};
+
+<span class="ty">int</span> <span class="fn">aggiungi</span>(<span class="ty">Contatto</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">if</span> (n &gt;= MAX) { cout &lt;&lt; <span class="st">"Rubrica piena!\n"</span>; <span class="kw">return</span> n; }
+    cout &lt;&lt; <span class="st">"Nome: "</span>;     cin &gt;&gt; arr[n].nome;
+    cout &lt;&lt; <span class="st">"Telefono: "</span>; cin &gt;&gt; arr[n].telefono;
+    cout &lt;&lt; <span class="st">"Email: "</span>;    cin &gt;&gt; arr[n].email;
+    <span class="kw">return</span> n + <span class="nm">1</span>;
+}
+
+<span class="ty">void</span> <span class="fn">cerca</span>(<span class="ty">Contatto</span> arr[], <span class="ty">int</span> n, string nome) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (arr[i].nome == nome) {
+            cout &lt;&lt; arr[i].nome &lt;&lt; <span class="st">" | "</span>
+                 &lt;&lt; arr[i].telefono &lt;&lt; <span class="st">" | "</span>
+                 &lt;&lt; arr[i].email &lt;&lt; <span class="st">"\n"</span>;
+            <span class="kw">return</span>;
+        }
+    }
+    cout &lt;&lt; <span class="st">"Non trovato.\n"</span>;
+}
+
+<span class="ty">void</span> <span class="fn">stampa</span>(<span class="ty">Contatto</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">if</span> (n == <span class="nm">0</span>) { cout &lt;&lt; <span class="st">"Rubrica vuota.\n"</span>; <span class="kw">return</span>; }
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+        cout &lt;&lt; i+<span class="nm">1</span> &lt;&lt; <span class="st">". "</span> &lt;&lt; arr[i].nome &lt;&lt; <span class="st">" | "</span>
+             &lt;&lt; arr[i].telefono &lt;&lt; <span class="st">" | "</span> &lt;&lt; arr[i].email &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="ty">int</span> <span class="fn">elimina</span>(<span class="ty">Contatto</span> arr[], <span class="ty">int</span> n, string nome) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (arr[i].nome == nome) {
+            <span class="kw">for</span> (<span class="ty">int</span> j = i; j &lt; n-<span class="nm">1</span>; j++) arr[j] = arr[j+<span class="nm">1</span>];
+            cout &lt;&lt; <span class="st">"Contatto eliminato.\n"</span>;
+            <span class="kw">return</span> n - <span class="nm">1</span>;
+        }
+    }
+    cout &lt;&lt; <span class="st">"Non trovato.\n"</span>;
+    <span class="kw">return</span> n;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Contatto</span> rubrica[MAX];
+    <span class="ty">int</span> n = <span class="nm">0</span>, scelta;
+    string nome;
+    <span class="kw">do</span> {
+        cout &lt;&lt; <span class="st">"\n1)Aggiungi 2)Cerca 3)Stampa 4)Elimina 5)Esci\nScelta: "</span>;
+        cin &gt;&gt; scelta;
+        <span class="kw">switch</span> (scelta) {
+            <span class="kw">case</span> <span class="nm">1</span>: n = <span class="fn">aggiungi</span>(rubrica, n); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="nm">2</span>: cout &lt;&lt; <span class="st">"Nome: "</span>; cin &gt;&gt; nome; <span class="fn">cerca</span>(rubrica, n, nome); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="nm">3</span>: <span class="fn">stampa</span>(rubrica, n); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="nm">4</span>: cout &lt;&lt; <span class="st">"Nome: "</span>; cin &gt;&gt; nome; n = <span class="fn">elimina</span>(rubrica, n, nome); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="nm">5</span>: cout &lt;&lt; <span class="st">"Arrivederci!\n"</span>; <span class="kw">break</span>;
+            <span class="kw">default</span>: cout &lt;&lt; <span class="st">"Scelta non valida.\n"</span>;
+        }
+    } <span class="kw">while</span> (scelta != <span class="nm">5</span>);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 8 — MEDIO -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">08</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Merge, Bubble Sort e Ricerca Binaria</div>
+      <span class="badge badge-medio">Medio</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Scrivi un programma che gestisca due array di interi con dimensione decisa dall'utente (max 50 ciascuno), li unisca in un terzo array, ordini il risultato e permetta la ricerca.</p>
+    <ul class="req-list">
+      <li><code style="font-family:'JetBrains Mono',monospace">inserisci(arr, n, id)</code> — riempie un array di n elementi</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">mergeArray(a, n, b, m, c)</code> — copia a e b in c</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">bubbleSort(arr, n)</code> — ordina in ordine crescente</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">ricercaBinaria(arr, n, x)</code> — restituisce l'indice o -1</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">contaPariDispari(arr, n)</code> — stampa il conteggio di pari e dispari</li>
+    </ul>
+    <p style="color:#f5a623;font-size:13px">⚠️ La ricerca binaria funziona solo su array ordinati: va chiamata <strong>dopo</strong> il bubble sort.</p>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Nel merge: copia prima tutti gli n elementi di a, poi gli m elementi di b; usa gli indici <code style="font-family:'JetBrains Mono',monospace">c[n+i] = b[i]</code></li>
+          <li>Nel bubble sort il ciclo esterno va da 0 a n-2 (non n-1), quello interno da 0 a n-i-2</li>
+          <li>Nella ricerca binaria: <code style="font-family:'JetBrains Mono',monospace">int mid = (sx + dx) / 2</code>; se <code style="font-family:'JetBrains Mono',monospace">arr[mid] == x</code> restituisci mid, se minore sposta sx, altrimenti sposta dx</li>
+          <li>Dichiara il terzo array come <code style="font-family:'JetBrains Mono',monospace">int c[100]</code> nel main</li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">void</span> <span class="fn">inserisci</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n, <span class="ty">int</span> id) {
+    cout &lt;&lt; <span class="st">"Vettore "</span> &lt;&lt; id &lt;&lt; <span class="st">" ("</span> &lt;&lt; n &lt;&lt; <span class="st">" elementi):\n"</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) { cout &lt;&lt; <span class="st">"  ["</span>&lt;&lt;i&lt;&lt;<span class="st">"]: "</span>; cin &gt;&gt; arr[i]; }
+}
+
+<span class="ty">void</span> <span class="fn">mergeArray</span>(<span class="ty">int</span> a[], <span class="ty">int</span> n, <span class="ty">int</span> b[], <span class="ty">int</span> m, <span class="ty">int</span> c[]) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) c[i] = a[i];
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; m; i++) c[n+i] = b[i];
+}
+
+<span class="ty">void</span> <span class="fn">bubbleSort</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n-<span class="nm">1</span>; i++)
+        <span class="kw">for</span> (<span class="ty">int</span> j = <span class="nm">0</span>; j &lt; n-i-<span class="nm">1</span>; j++)
+            <span class="kw">if</span> (arr[j] &gt; arr[j+<span class="nm">1</span>]) {
+                <span class="ty">int</span> t = arr[j]; arr[j] = arr[j+<span class="nm">1</span>]; arr[j+<span class="nm">1</span>] = t;
+            }
+}
+
+<span class="ty">int</span> <span class="fn">ricercaBinaria</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n, <span class="ty">int</span> x) {
+    <span class="ty">int</span> sx = <span class="nm">0</span>, dx = n - <span class="nm">1</span>;
+    <span class="kw">while</span> (sx &lt;= dx) {
+        <span class="ty">int</span> mid = (sx + dx) / <span class="nm">2</span>;
+        <span class="kw">if</span>      (arr[mid] == x) <span class="kw">return</span> mid;
+        <span class="kw">else if</span> (arr[mid] &lt;  x) sx = mid + <span class="nm">1</span>;
+        <span class="kw">else</span>                    dx = mid - <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> -<span class="nm">1</span>;
+}
+
+<span class="ty">void</span> <span class="fn">contaPariDispari</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="ty">int</span> p = <span class="nm">0</span>, d = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) (arr[i] % <span class="nm">2</span> == <span class="nm">0</span>) ? p++ : d++;
+    cout &lt;&lt; <span class="st">"Pari: "</span> &lt;&lt; p &lt;&lt; <span class="st">", Dispari: "</span> &lt;&lt; d &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="ty">void</span> <span class="fn">stampa</span>(<span class="ty">int</span> arr[], <span class="ty">int</span> n) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++) cout &lt;&lt; arr[i] &lt;&lt; <span class="st">" "</span>;
+    cout &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">int</span> n, m;
+    cout &lt;&lt; <span class="st">"Dim vettore 1 (max 50): "</span>; cin &gt;&gt; n;
+    cout &lt;&lt; <span class="st">"Dim vettore 2 (max 50): "</span>; cin &gt;&gt; m;
+    <span class="ty">int</span> a[<span class="nm">50</span>], b[<span class="nm">50</span>], c[<span class="nm">100</span>];
+    <span class="fn">inserisci</span>(a, n, <span class="nm">1</span>); <span class="fn">inserisci</span>(b, m, <span class="nm">2</span>);
+    <span class="fn">mergeArray</span>(a, n, b, m, c);
+    <span class="fn">bubbleSort</span>(c, n+m);
+    cout &lt;&lt; <span class="st">"Ordinato: "</span>; <span class="fn">stampa</span>(c, n+m);
+    <span class="fn">contaPariDispari</span>(c, n+m);
+    <span class="ty">int</span> x;
+    cout &lt;&lt; <span class="st">"Elemento da cercare: "</span>; cin &gt;&gt; x;
+    <span class="ty">int</span> pos = <span class="fn">ricercaBinaria</span>(c, n+m, x);
+    <span class="kw">if</span> (pos != -<span class="nm">1</span>) cout &lt;&lt; <span class="st">"Trovato in posizione "</span> &lt;&lt; pos &lt;&lt; <span class="st">"\n"</span>;
+    <span class="kw">else</span>             cout &lt;&lt; <span class="st">"Non trovato.\n"</span>;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 9 — DIFFICILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="section-divider"><span>Difficile</span></div>
+
+<div class="card">
+  <div class="card-head">
+    <div class="num">09</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Stack Statico per Verifica Parentesi</div>
+      <span class="badge badge-difficile">Difficile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Implementa una <strong>pila (stack) con array statico</strong> di char (senza strutture dinamiche). Poi, usando questa pila, scrivi una funzione <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">verificaBilanciamento(string s)</code> che controlli se le parentesi <code style="font-family:'JetBrains Mono',monospace">( ) [ ] { }</code> in una stringa sono bilanciate. Il programma usa un menu <code style="font-family:'JetBrains Mono',monospace">do-while</code>.</p>
+    <ul class="req-list">
+      <li>Struttura <code style="font-family:'JetBrains Mono',monospace">Stack</code> con array <code style="font-family:'JetBrains Mono',monospace">char dati[MAX]</code> e <code style="font-family:'JetBrains Mono',monospace">int top</code> (inizializzato a -1)</li>
+      <li>Funzioni: <code style="font-family:'JetBrains Mono',monospace">push()</code>, <code style="font-family:'JetBrains Mono',monospace">pop()</code>, <code style="font-family:'JetBrains Mono',monospace">isEmpty()</code>, <code style="font-family:'JetBrains Mono',monospace">isFull()</code>, <code style="font-family:'JetBrains Mono',monospace">top()</code></li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">corrispondono(char aperta, char chiusa)</code> che verifica la coppia</li>
+      <li>Funzione <code style="font-family:'JetBrains Mono',monospace">verificaBilanciamento(string s)</code> che restituisce <code style="font-family:'JetBrains Mono',monospace">bool</code></li>
+    </ul>
+    <div class="block-label">esempi di output</div>
+    <div class="main-block"><pre><span class="cm">// Input: "(a + [b * {c}])"  → BILANCIATE</span>
+<span class="cm">// Input: "[(])"             → NON bilanciate</span>
+<span class="cm">// Input: "{ciao"            → NON bilanciate</span></pre></div>
+    <p style="color:#ff7070;font-size:13px">💡 <strong>Hint logico:</strong> per ogni parentesi aperta esegui push; quando trovi una chiusa, la cima dello stack deve essere la corrispondente aperta — altrimenti la stringa non è bilanciata. Alla fine lo stack deve essere vuoto.</p>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Il top dello stack è <code style="font-family:'JetBrains Mono',monospace">-1</code> quando è vuoto; il push fa <code style="font-family:'JetBrains Mono',monospace">dati[++top] = c</code>, il pop fa <code style="font-family:'JetBrains Mono',monospace">return dati[top--]</code></li>
+          <li>In <code style="font-family:'JetBrains Mono',monospace">verificaBilanciamento</code> usa un ciclo for su ogni carattere della stringa: <code style="font-family:'JetBrains Mono',monospace">for (int i = 0; i &lt; s.length(); i++)</code></li>
+          <li>Se trovi una chiusa con stack vuoto, restituisci <code style="font-family:'JetBrains Mono',monospace">false</code> subito</li>
+          <li>Al termine del ciclo: la stringa è bilanciata solo se <code style="font-family:'JetBrains Mono',monospace">isEmpty(stack)</code> è vero</li>
+          <li>Per passare la struttura Stack alle funzioni usa il riferimento: <code style="font-family:'JetBrains Mono',monospace">Stack &s</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> MAX = <span class="nm">50</span>;
+
+<span class="kw">struct</span> <span class="ty">Stack</span> {
+    <span class="ty">char</span> dati[MAX];
+    <span class="ty">int</span>  top;
+};
+
+<span class="ty">void</span> <span class="fn">inizializza</span>(<span class="ty">Stack</span> &s)    { s.top = -<span class="nm">1</span>; }
+<span class="ty">bool</span> <span class="fn">isEmpty</span>(<span class="ty">Stack</span> &s)        { <span class="kw">return</span> s.top == -<span class="nm">1</span>; }
+<span class="ty">bool</span> <span class="fn">isFull</span>(<span class="ty">Stack</span> &s)         { <span class="kw">return</span> s.top == MAX - <span class="nm">1</span>; }
+<span class="ty">void</span> <span class="fn">push</span>(<span class="ty">Stack</span> &s, <span class="ty">char</span> c)   { <span class="kw">if</span> (!<span class="fn">isFull</span>(s)) s.dati[++s.top] = c; }
+<span class="ty">char</span> <span class="fn">pop</span>(<span class="ty">Stack</span> &s)            { <span class="kw">return</span> <span class="fn">isEmpty</span>(s) ? <span class="st">'\0'</span> : s.dati[s.top--]; }
+<span class="ty">char</span> <span class="fn">topChar</span>(<span class="ty">Stack</span> &s)        { <span class="kw">return</span> <span class="fn">isEmpty</span>(s) ? <span class="st">'\0'</span> : s.dati[s.top]; }
+
+<span class="ty">bool</span> <span class="fn">corrispondono</span>(<span class="ty">char</span> a, <span class="ty">char</span> c) {
+    <span class="kw">return</span> (a==<span class="st">'('</span> && c==<span class="st">')'</span>) ||
+           (a==<span class="st">'['</span> && c==<span class="st">']'</span>) ||
+           (a==<span class="st">'{'</span> && c==<span class="st">'}'</span>);
+}
+
+<span class="ty">bool</span> <span class="fn">verificaBilanciamento</span>(string s) {
+    <span class="ty">Stack</span> st;
+    <span class="fn">inizializza</span>(st);
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; (<span class="ty">int</span>)s.length(); i++) {
+        <span class="ty">char</span> c = s[i];
+        <span class="kw">if</span> (c==<span class="st">'('</span> || c==<span class="st">'['</span> || c==<span class="st">'{'</span>) {
+            <span class="fn">push</span>(st, c);
+        } <span class="kw">else if</span> (c==<span class="st">')'</span> || c==<span class="st">']'</span> || c==<span class="st">'}'</span>) {
+            <span class="kw">if</span> (<span class="fn">isEmpty</span>(st) || !<span class="fn">corrispondono</span>(<span class="fn">topChar</span>(st), c))
+                <span class="kw">return false</span>;
+            <span class="fn">pop</span>(st);
+        }
+    }
+    <span class="kw">return</span> <span class="fn">isEmpty</span>(st);
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">int</span> scelta;
+    string s;
+    <span class="kw">do</span> {
+        cout &lt;&lt; <span class="st">"\n1) Verifica stringa  2) Esci\nScelta: "</span>;
+        cin &gt;&gt; scelta;
+        <span class="kw">if</span> (scelta == <span class="nm">1</span>) {
+            cout &lt;&lt; <span class="st">"Inserisci la stringa: "</span>; cin &gt;&gt; s;
+            <span class="kw">if</span> (<span class="fn">verificaBilanciamento</span>(s))
+                cout &lt;&lt; <span class="st">"Parentesi BILANCIATE.\n"</span>;
+            <span class="kw">else</span>
+                cout &lt;&lt; <span class="st">"Parentesi NON bilanciate.\n"</span>;
+        }
+    } <span class="kw">while</span> (scelta != <span class="nm">2</span>);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ESERCIZIO 10 — DIFFICILE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="card">
+  <div class="card-head">
+    <div class="num">10</div>
+    <div class="card-title-wrap">
+      <div class="card-title">Classifica Studenti con Podio</div>
+      <span class="badge badge-difficile">Difficile</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <p>Crea una <strong>struct Studente</strong> con nome, matricola e array di 5 voti. Gestisci un array di 10 studenti e implementa un sistema completo con ordinamento, ricerca e classifica.</p>
+    <ul class="req-list">
+      <li><code style="font-family:'JetBrains Mono',monospace">calcolaMedia(Studente s)</code> — restituisce la media come double</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">inserisciStudenti(arr)</code> — acquisisce tutti i dati da tastiera</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">ordinaPerMedia(arr)</code> — ordina in ordine decrescente di media (selection sort)</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">cercaPerMatricola(arr, m)</code> — ricerca lineare per matricola e stampa le info</li>
+      <li><code style="font-family:'JetBrains Mono',monospace">stampaPodio(arr)</code> — stampa i primi 3 con medaglie Oro, Argento, Bronzo</li>
+    </ul>
+    <p style="color:#ff7070;font-size:13px">💡 <strong>Hint logico:</strong> la ricerca per matricola deve essere lineare anche dopo l'ordinamento (la matricola non è ordinata!). Nel selection sort per decrescente: cerca il <strong>massimo</strong> nel sottovettore non ordinato, non il minimo.</p>
+
+    <div class="toggle-section">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">💡</span> Consigli
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content hint-content">
+        <ul>
+          <li>Nel selection sort: ciclo esterno da 0 a N-2; ciclo interno cerca l'indice del massimo tra i e N-1; scambia <code style="font-family:'JetBrains Mono',monospace">arr[i]</code> con <code style="font-family:'JetBrains Mono',monospace">arr[maxIdx]</code></li>
+          <li>Per scambiare due struct usa una variabile temporanea: <code style="font-family:'JetBrains Mono',monospace">Studente tmp = arr[i]; arr[i] = arr[maxIdx]; arr[maxIdx] = tmp;</code></li>
+          <li>La funzione <code style="font-family:'JetBrains Mono',monospace">calcolaMedia</code> riceve uno studente per valore; la puoi chiamare dentro il sort ogni volta che confronti</li>
+          <li>In <code style="font-family:'JetBrains Mono',monospace">stampaPodio</code> usa un array di stringhe per le etichette: <code style="font-family:'JetBrains Mono',monospace">string medaglie[] = {"ORO","ARGENTO","BRONZO"};</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="toggle-section" style="margin-top:6px">
+      <button class="toggle-btn" onclick="toggle(this)">
+        <span class="icon">✅</span> Soluzione
+        <span class="arrow">▼</span>
+      </button>
+      <div class="toggle-content">
+        <pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">const int</span> N = <span class="nm">10</span>;
+<span class="kw">const int</span> M = <span class="nm">5</span>;
+
+<span class="kw">struct</span> <span class="ty">Studente</span> {
+    string nome;
+    string matricola;
+    <span class="ty">int</span> voti[M];
+};
+
+<span class="ty">double</span> <span class="fn">calcolaMedia</span>(<span class="ty">Studente</span> s) {
+    <span class="ty">double</span> sum = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; M; i++) sum += s.voti[i];
+    <span class="kw">return</span> sum / M;
+}
+
+<span class="ty">void</span> <span class="fn">inserisciStudenti</span>(<span class="ty">Studente</span> arr[]) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; N; i++) {
+        cout &lt;&lt; <span class="st">"\nStudente "</span> &lt;&lt; i+<span class="nm">1</span> &lt;&lt; <span class="st">":\n"</span>;
+        cout &lt;&lt; <span class="st">"  Nome:      "</span>; cin &gt;&gt; arr[i].nome;
+        cout &lt;&lt; <span class="st">"  Matricola: "</span>; cin &gt;&gt; arr[i].matricola;
+        <span class="kw">for</span> (<span class="ty">int</span> j = <span class="nm">0</span>; j &lt; M; j++) {
+            cout &lt;&lt; <span class="st">"  Voto "</span> &lt;&lt; j+<span class="nm">1</span> &lt;&lt; <span class="st">": "</span>;
+            cin &gt;&gt; arr[i].voti[j];
+        }
+    }
+}
+
+<span class="ty">void</span> <span class="fn">ordinaPerMedia</span>(<span class="ty">Studente</span> arr[]) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; N-<span class="nm">1</span>; i++) {
+        <span class="ty">int</span> maxIdx = i;
+        <span class="kw">for</span> (<span class="ty">int</span> j = i+<span class="nm">1</span>; j &lt; N; j++)
+            <span class="kw">if</span> (<span class="fn">calcolaMedia</span>(arr[j]) &gt; <span class="fn">calcolaMedia</span>(arr[maxIdx]))
+                maxIdx = j;
+        <span class="ty">Studente</span> tmp = arr[i]; arr[i] = arr[maxIdx]; arr[maxIdx] = tmp;
+    }
+}
+
+<span class="ty">void</span> <span class="fn">cercaPerMatricola</span>(<span class="ty">Studente</span> arr[], string m) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; N; i++) {
+        <span class="kw">if</span> (arr[i].matricola == m) {
+            cout &lt;&lt; <span class="st">"Trovato: "</span> &lt;&lt; arr[i].nome
+                 &lt;&lt; <span class="st">" | Media: "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(arr[i]) &lt;&lt; <span class="st">"\n"</span>;
+            <span class="kw">return</span>;
+        }
+    }
+    cout &lt;&lt; <span class="st">"Matricola non trovata.\n"</span>;
+}
+
+<span class="ty">void</span> <span class="fn">stampaPodio</span>(<span class="ty">Studente</span> arr[]) {
+    string med[] = {<span class="st">"ORO"</span>, <span class="st">"ARGENTO"</span>, <span class="st">"BRONZO"</span>};
+    cout &lt;&lt; <span class="st">"\n=== PODIO ===\n"</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">3</span>; i++)
+        cout &lt;&lt; med[i] &lt;&lt; <span class="st">": "</span> &lt;&lt; arr[i].nome
+             &lt;&lt; <span class="st">" (media "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(arr[i]) &lt;&lt; <span class="st">")\n"</span>;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Studente</span> studenti[N];
+    <span class="fn">inserisciStudenti</span>(studenti);
+    <span class="fn">ordinaPerMedia</span>(studenti);
+
+    cout &lt;&lt; <span class="st">"\n--- CLASSIFICA ---\n"</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; N; i++)
+        cout &lt;&lt; i+<span class="nm">1</span> &lt;&lt; <span class="st">". "</span> &lt;&lt; studenti[i].nome
+             &lt;&lt; <span class="st">" - Media: "</span> &lt;&lt; <span class="fn">calcolaMedia</span>(studenti[i]) &lt;&lt; <span class="st">"\n"</span>;
+
+    <span class="fn">stampaPodio</span>(studenti);
+
+    string m;
+    cout &lt;&lt; <span class="st">"\nMatricola da cercare: "</span>; cin &gt;&gt; m;
+    <span class="fn">cercaPerMatricola</span>(studenti, m);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+</main>
+
+<footer>
+  <span>Angelo Faro</span>
+  <a href="tel:+393270506505">+39 327 050 6505</a>
+  <a href="mailto:angelofarolavoro@gmail.com">angelofarolavoro@gmail.com</a>
+</footer>
+
+<script>
+function toggle(btn) {
+  btn.classList.toggle('open');
+  const content = btn.nextElementSibling;
+  content.classList.toggle('open');
+}
+</script>
+</body>
+</html>
